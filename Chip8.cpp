@@ -132,3 +132,64 @@ void Chip8::OP_6xkk()
 
 	registers[x] = kk;
 }
+
+void Chip8::OP_7xkk()
+{
+	uint8_t x = GetX();
+	uint8_t kk = GetKK();
+
+	registers[x] += kk;
+}
+
+void Chip8::OP_8xy0()
+{
+	uint8_t x = GetX();
+	uint8_t y = GetY();
+
+	registers[x] = registers[y];
+}
+
+void Chip8::OP_8xy1()
+{
+	uint8_t x = GetX();
+	uint8_t y = GetY();
+
+	registers[x] = registers[x] | registers[y];
+}
+
+void Chip8::OP_8xy2()
+{
+	uint8_t x = GetX();
+	uint8_t y = GetY();
+
+	registers[x] = registers[x] & registers[y];
+}
+
+void Chip8::OP_8xy3()
+{
+	uint8_t x = GetX();
+	uint8_t y = GetY();
+
+	registers[x] = registers[x] ^ registers[y];
+}
+
+void Chip8::OP_8xy4()
+{
+	uint8_t x = GetX();
+	uint8_t y = GetY();
+
+	uint16_t sum = registers[x] + registers[y];
+
+	if (sum > 255U)
+	{
+		registers[0xF] = 1;
+	}
+	else
+	{
+		registers[0xF] = 0;
+	}
+
+	registers[x] = sum & 0xFFu;
+}
+
+
