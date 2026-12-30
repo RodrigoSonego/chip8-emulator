@@ -1,7 +1,9 @@
 #include "Chip8.h"
+#include <chrono>
 
 
 Chip8::Chip8() 
+	: randGen(std::chrono::system_clock::now().time_since_epoch().count())
 {
 	// Load fonts into memory
 	for (unsigned int i = 0; i < FONTSET_SIZE; ++i)
@@ -9,6 +11,7 @@ Chip8::Chip8()
 		memory[FONTSET_START_ADDRESS + i] = fontset[i];
 	}
 
+	randByte = std::uniform_int_distribution<uint8_t>(0, 255U);
 
 	pc = START_ADDRESS;
 }
@@ -34,4 +37,54 @@ void Chip8::LoadROM(char const* filename)
 	}
 
 	delete[] buffer;
+}
+
+void Chip8::OP_00E0()
+{
+	for (int i = 0; i < sizeof(video); ++i)
+	{
+		video[i] = 0;
+	}
+}
+
+void Chip8::OP_00EE()
+{
+	--sp;
+	pc = stack[sp];
+}
+
+/// <summary>
+/// JMP Instruction
+/// </summary>
+void Chip8::OP_1nnn()
+{
+	uint16_t address = opcode & 0x0FFFu;
+
+	pc = address;
+}
+
+/// <summary>
+/// CALL instruction
+/// </summary>
+void Chip8::OP_2nnn()
+{
+	uint16_t address = opcode & 0x0FFFu;
+
+	stack[sp] = pc;
+	++sp;
+
+	pc = address;
+}
+/// <summary>
+/// if x == kk, skip next instruction
+/// </summary>
+void Chip8::OP_3xkk()
+{
+	uint8_t x = (opcode & 0x0F00u) >> 8u;
+	uint8_t kk = opcode & 0x00FFu;
+
+	if (x == kk)
+	{
+		pc += 2;
+	}
 }

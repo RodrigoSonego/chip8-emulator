@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <fstream>
+#include <random>
 
 class Chip8
 {
@@ -16,6 +17,9 @@ public:
 	uint8_t input[16]{};
 	uint32_t video[64 * 32]{};
 	uint16_t opcode;
+
+	std::default_random_engine randGen;
+	std::uniform_int_distribution<uint8_t> randByte;
 
 	const unsigned int FONTSET_START_ADDRESS = 0x50;
 	const static unsigned int FONTSET_SIZE = 80;
@@ -44,5 +48,11 @@ public:
 	Chip8();
 
 	void LoadROM(char const* filename);
+
+	void OP_00E0();
+	void OP_00EE();
+	void OP_1nnn();
+	void OP_2nnn();
+	void OP_3xkk();
 };
 
