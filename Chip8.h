@@ -48,11 +48,17 @@ public:
 	Chip8();
 
 	void LoadROM(char const* filename);
+	uint8_t GetX();
+	uint8_t GetY();
+	uint8_t GetKK();
 
 	void OP_00E0();
 	void OP_00EE();
 	void OP_1nnn();
 	void OP_2nnn();
 	void OP_3xkk();
+	void OP_4xkk();
+	void OP_5xy0();
+	void OP_6xkk();
 };
 

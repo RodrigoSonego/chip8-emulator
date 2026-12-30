@@ -39,6 +39,21 @@ void Chip8::LoadROM(char const* filename)
 	delete[] buffer;
 }
 
+uint8_t Chip8::GetX()
+{
+	return (opcode & 0x0F00u) >> 8u;
+}
+
+uint8_t Chip8::GetY()
+{
+	return (opcode & 0x0F00u) >> 4u;
+}
+
+uint8_t Chip8::GetKK()
+{
+	return opcode & 0x00FFu;
+}
+
 void Chip8::OP_00E0()
 {
 	for (int i = 0; i < sizeof(video); ++i)
@@ -80,11 +95,40 @@ void Chip8::OP_2nnn()
 /// </summary>
 void Chip8::OP_3xkk()
 {
-	uint8_t x = (opcode & 0x0F00u) >> 8u;
-	uint8_t kk = opcode & 0x00FFu;
+	uint8_t x = GetX();
+	uint8_t kk = GetKK();
 
-	if (x == kk)
+	if (registers[x] == kk)
 	{
 		pc += 2;
 	}
+}
+
+void Chip8::OP_4xkk()
+{
+	uint8_t x = GetX();
+	uint8_t kk = GetKK();
+
+	if (registers[x] != kk)
+	{
+		pc += 2;
+	}
+}
+
+void Chip8::OP_5xy0()
+{
+	uint8_t x = GetX();
+	uint8_t y = GetY();
+
+	if (registers[x] == y) {
+		pc += 2;
+	}
+}
+
+void Chip8::OP_6xkk()
+{
+	uint8_t x = GetX();
+	uint8_t kk = GetKK();
+
+	registers[x] = kk;
 }
